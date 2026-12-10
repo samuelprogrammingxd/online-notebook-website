@@ -1,0 +1,417 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>Online Notebook Website</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]){min-height:2.25rem}
+  body{padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+  *{box-sizing:border-box}
+  :root{
+    --desk:#e8ecf3; --desk2:#dbe1ee; --panel:#ffffff; --panel2:#f4f6fb; --ink:#1a2338; --muted:#66708a; --line:#dde2ef;
+    --accent:#3b5bdb; --accent2:#7048e8; --danger:#e03131; --paper:#fffef8; --paper-line:#c9d6f2; --margin:#f3a6a6;
+    --shadow:0 18px 40px rgba(27,36,68,.16); --radius:18px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{--desk:#121826; --desk2:#0d1320; --panel:#1b2438; --panel2:#232f4a; --ink:#eef1f8; --muted:#a6b0c8; --line:#2e3b5c; --paper:#fdfcf5; --shadow:0 18px 40px rgba(0,0,0,.45)}
+  }
+  body{margin:0;font-family:"Plus Jakarta Sans",system-ui,sans-serif;background:radial-gradient(900px 500px at 15% -5%,rgba(59,91,219,.18),transparent 60%),linear-gradient(180deg,var(--desk),var(--desk2));color:var(--ink);min-height:100vh}
+  a{color:var(--accent)}
+  .wrap{max-width:1120px;margin:0 auto;padding:20px 16px 48px}
+  /* header / shelf */
+  .toprow{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;justify-content:space-between;margin:6px 0 18px}
+  h1{font-size:clamp(28px,5vw,42px);line-height:.95;margin:0;letter-spacing:-.03em;font-weight:800}
+  h1 span{display:block;font-family:"Caveat",cursive;font-weight:600;font-size:.62em;color:var(--accent);letter-spacing:0;margin-top:6px}
+  .sub{color:var(--muted);max-width:560px;line-height:1.5;margin:8px 0 0;font-size:15px}
+  .btn{appearance:none;border:0;cursor:pointer;border-radius:999px;padding:10px 18px;font-weight:700;font-family:inherit;font-size:14px;display:inline-flex;align-items:center;gap:8px;justify-content:center;min-height:44px}
+  .btn-primary{background:var(--ink);color:#fff}
+  @media (prefers-color-scheme: dark){.btn-primary{background:#fff;color:#141b2e}}
+  .btn-accent{background:var(--accent);color:#fff}
+  .btn-ghost{background:var(--panel);color:var(--ink);border:1px solid var(--line)}
+  .btn-danger{background:#fff1f1;color:var(--danger);border:1px solid #ffc9c9}
+  .btn:active{transform:scale(.98)}
+  .shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:18px}
+  .nb-card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:14px;box-shadow:0 8px 24px rgba(27,36,68,.07)}
+  .cover{height:230px;border-radius:12px 16px 16px 12px;position:relative;overflow:hidden;cursor:pointer;box-shadow:inset 10px 0 18px rgba(0,0,0,.18),0 10px 20px rgba(0,0,0,.15);display:flex;flex-direction:column;justify-content:flex-end;padding:16px;color:#fff}
+  .cover::before{content:"";position:absolute;left:14px;top:0;bottom:0;width:2px;background:rgba(255,255,255,.35)}
+  .cover::after{content:"";position:absolute;left:0;top:0;bottom:0;width:10px;background:rgba(0,0,0,.18)}
+  .cover h3{margin:0;font-size:20px;line-height:1.1;position:relative;z-index:1;text-shadow:0 1px 8px rgba(0,0,0,.25);word-break:break-word}
+  .cover p{margin:6px 0 0;font-size:12px;opacity:.9;position:relative;z-index:1;font-weight:600;letter-spacing:.04em;text-transform:uppercase}
+  .cover-ocean{background:linear-gradient(150deg,#1971c2,#3b5bdb 55%,#7048e8)}
+  .cover-sunset{background:linear-gradient(150deg,#f76707,#e8590c 45%,#d6336c)}
+  .cover-forest{background:linear-gradient(150deg,#2b8a3e,#087f5b 55%,#0b7285)}
+  .cover-midnight{background:linear-gradient(150deg,#343a40,#212529 55%,#1b1e35)}
+  .cover-lavender{background:linear-gradient(150deg,#9775fa,#7048e8 55%,#5f3dc4)}
+  .cover-rose{background:linear-gradient(150deg,#f06595,#d6336c 55%,#a61e4d)}
+  .cover-amber{background:linear-gradient(150deg,#e67700,#d9480f 50%,#862e9c)}
+  .cover-teal{background:linear-gradient(150deg,#0ca678,#087f5b 45%,#1971c2)}
+  .cover-pattern{box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
+  .card-actions{display:flex;gap:8px;margin-top:12px}
+  .card-actions .btn{flex:1;padding:9px 10px;font-size:13px}
+  .empty{background:var(--panel);border:1.5px dashed var(--line);border-radius:20px;padding:36px 20px;text-align:center;color:var(--muted)}
+  /* modal */
+  .overlay{position:fixed;inset:0;background:rgba(10,14,28,.55);backdrop-filter:blur(3px);display:none;align-items:flex-end;justify-content:center;z-index:60;padding:14px}
+  .overlay.open{display:flex}
+  @media(min-width:640px){.overlay{align-items:center}}
+  .modal{background:var(--panel);color:var(--ink);border-radius:22px;width:100%;max-width:520px;padding:22px;box-shadow:var(--shadow);max-height:88vh;overflow:auto}
+  .modal h2{margin:0 0 6px;font-size:22px}
+  .modal p{color:var(--muted);line-height:1.5;margin:0 0 14px;font-size:14px}
+  label.f{display:block;font-weight:700;font-size:13px;margin:14px 0 7px}
+  input[type="text"]{width:100%;border:1.5px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:12px;padding:11px 13px;font:inherit;font-size:15px;min-height:46px}
+  .covers-pick{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  .pick{height:64px;border-radius:10px;border:3px solid transparent;cursor:pointer;position:relative;min-height:64px;padding:0}
+  .pick[aria-checked="true"]{border-color:var(--ink);outline:2px solid var(--panel);outline-offset:-5px}
+  .pick span{position:absolute;left:8px;bottom:6px;color:#fff;font-size:10px;font-weight:800;letter-spacing:.03em;text-shadow:0 1px 4px rgba(0,0,0,.4)}
+  .modal-actions{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap}
+  .modal-actions .btn{flex:1}
+  /* reader */
+  .reader-head{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px}
+  .reader-title{font-weight:800;font-size:18px;display:flex;align-items:center;gap:10px;min-width:0}
+  .reader-title em{font-family:"Caveat",cursive;font-style:normal;color:var(--accent);font-size:22px}
+  .toolbar{display:flex;flex-wrap:wrap;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:10px;margin-bottom:14px}
+  .toolbar .btn{min-height:40px;padding:8px 13px;font-size:13px;background:var(--panel2);color:var(--ink);border:1px solid var(--line)}
+  .toolbar .btn-photo{background:#e7f5ff;border-color:#a5d8ff;color:#1864ab}
+  @media (prefers-color-scheme: dark){.toolbar .btn-photo{background:#1c3550;color:#a5d8ff;border-color:#2e4a6b}}
+  .book-stage{perspective:1800px}
+  .book{display:flex;background:#8a5a33;border-radius:14px 22px 22px 14px;padding:12px 12px 12px 6px;box-shadow:var(--shadow);background:linear-gradient(120deg,#6d4525,#8a5a33 30%,#744c2a)}
+  .spiral{width:34px;flex:0 0 34px;display:flex;flex-direction:column;justify-content:space-evenly;align-items:center;padding:10px 0}
+  .spiral i{width:22px;height:10px;border:3px solid #d7dde9;border-right:0;border-radius:999px 0 0 999px;display:block;box-shadow:0 2px 4px rgba(0,0,0,.3);background:transparent}
+  .paper-wrap{flex:1;position:relative;min-width:0}
+  .paper{position:relative;background:var(--paper);color:#232946;border-radius:4px 12px 12px 4px;min-height:600px;overflow:hidden;box-shadow:inset 14px 0 24px rgba(0,0,0,.06)}
+  .paper::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(to bottom,transparent 0 31px,var(--paper-line) 31px 32px);background-position:0 18px;pointer-events:none}
+  .paper::after{content:"";position:absolute;top:0;bottom:0;left:52px;width:1.5px;background:var(--margin);pointer-events:none}
+  .page-num{position:absolute;right:16px;top:12px;font-size:12px;font-weight:800;color:#8a90a6;z-index:5;letter-spacing:.06em}
+  .page-date{position:absolute;left:66px;top:12px;font-size:12px;color:#9aa0b5;font-weight:600;z-index:5}
+  textarea#pageText{position:absolute;inset:0;width:100%;height:100%;background:transparent;border:0;resize:none;outline:none;padding:44px 20px 28px 66px;font-family:"Caveat",cursive;font-size:25px;line-height:32px;color:#263159;z-index:2}
+  textarea#pageText::placeholder{color:#a8aec2}
+  /* photos layer */
+  #photoLayer{position:absolute;inset:0;z-index:4}
+  .photo-item{position:absolute;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+  .photo-item:active{cursor:grabbing}
+  .photo-item img{width:100%;display:block;border:6px solid #fff;border-radius:4px;box-shadow:0 8px 20px rgba(20,25,50,.28);pointer-events:none}
+  .photo-item.selected img{outline:2.5px solid var(--accent);outline-offset:2px}
+  .photo-del,.photo-resize{display:none}
+  .photo-item.selected .photo-del{display:flex}
+  .photo-item.selected .photo-resize{display:block}
+  .photo-del{position:absolute;top:-12px;right:-12px;width:30px;height:30px;min-height:30px;border-radius:50%;border:0;background:var(--danger);color:#fff;font-size:16px;font-weight:800;align-items:center;justify-content:center;cursor:pointer;z-index:6;box-shadow:0 4px 10px rgba(0,0,0,.3);padding:0}
+  .photo-resize{position:absolute;right:-10px;bottom:-10px;width:26px;height:26px;border-radius:50%;background:var(--accent);border:3px solid #fff;cursor:nwse-resize;z-index:6;box-shadow:0 4px 10px rgba(0,0,0,.3);touch-action:none}
+  .photo-hint{font-size:12.5px;color:var(--muted);margin-top:8px;line-height:1.5}
+  /* flip leaf */
+  .flip-leaf{position:absolute;inset:0;background:var(--paper);border-radius:4px 12px 12px 4px;z-index:20;pointer-events:none;transform-origin:left center;box-shadow:0 18px 36px rgba(20,25,50,.28);overflow:hidden}
+  .flip-leaf::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(to bottom,transparent 0 31px,var(--paper-line) 31px 32px);background-position:0 18px}
+  .flip-leaf::after{content:"";position:absolute;top:0;bottom:0;left:52px;width:1.5px;background:var(--margin)}
+  .flip-next{animation:flipNext .62s ease-in-out forwards}
+  .flip-prev{animation:flipPrev .62s ease-in-out forwards}
+  @keyframes flipNext{0%{transform:rotateY(0)}100%{transform:rotateY(-180deg);opacity:.35}}
+  @keyframes flipPrev{0%{transform:rotateY(-180deg);opacity:.35}100%{transform:rotateY(0)}}
+  @media (prefers-reduced-motion: reduce){.flip-next,.flip-prev{animation-duration:.01s}}
+  /* nav */
+  .navrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-top:14px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:10px}
+  .navrow .btn{min-height:44px}
+  .pager{display:flex;align-items:center;gap:10px;flex:1;justify-content:center;min-width:220px}
+  input[type="range"]{flex:1;max-width:340px;accent-color:var(--accent);min-height:36px}
+  .page-jump{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--muted)}
+  .page-jump input{width:64px;text-align:center;border:1.5px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:10px;padding:8px;font:inherit;min-height:40px}
+  .hidden{display:none !important}
+  @media(max-width:640px){
+    .paper{min-height:520px}
+    textarea#pageText{font-size:23px;padding-left:58px}
+    .paper::after{left:44px}.page-date{left:56px}
+    .spiral{width:26px;flex-basis:26px}.spiral i{width:16px}
+    .covers-pick{grid-template-columns:repeat(2,1fr)}
+    .shelf{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
+    .cover{height:200px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- SHELF -->
+  <section id="libraryView">
+    <div class="toprow">
+      <div>
+        <h1>Your notebooks <span>pick one up &amp; start writing</span></h1>
+        <p class="sub">Choose a cover, add as many notebooks as you want, and each one comes with 100 sheets. Tap a cover to open it.</p>
+      </div>
+      <button class="btn btn-primary" id="openCreateBtn">+ New notebook</button>
+    </div>
+    <div class="shelf" id="shelf"></div>
+    <div class="empty hidden" id="emptyShelf">
+      <p style="font-size:17px;font-weight:700;color:var(--ink);margin:0 0 6px">No notebooks yet</p>
+      <p style="margin:0 0 16px">Create your first one — pick a cover you like and it’s ready with 100 fresh sheets.</p>
+      <button class="btn btn-accent" onclick="openCreate()">Create a notebook</button>
+    </div>
+  </section>
+
+  <!-- READER -->
+  <section id="readerView" class="hidden">
+    <div class="reader-head">
+      <button class="btn btn-ghost" id="backBtn">← Back to shelf</button>
+      <div class="reader-title"><span id="readerTitle">Notebook</span> <em id="readerPageLabel">Page 1 of 100</em></div>
+      <button class="btn btn-danger" id="deleteCurrentBtn">Delete notebook</button>
+    </div>
+
+    <div class="toolbar" aria-label="Page tools">
+      <button class="btn btn-photo" id="addPhotoBtn">🖼 Add photo</button>
+      <button class="btn" data-insert="checklist">☑ Checklist</button>
+      <button class="btn" data-insert="bullets">• Bullet list</button>
+      <button class="btn" data-insert="date">📅 Today’s date</button>
+      <button class="btn" data-insert="star">★ Star line</button>
+      <button class="btn" data-insert="heart">♥ Heart line</button>
+      <button class="btn" data-insert="divider">— Divider</button>
+      <button class="btn" data-insert="title">Title line</button>
+      <button class="btn" id="clearPageBtn">Clear page</button>
+      <input type="file" id="photoInput" accept="image/*" class="hidden" />
+    </div>
+
+    <div class="book-stage">
+      <div class="book">
+        <div class="spiral" aria-hidden="true" id="spiral"></div>
+        <div class="paper-wrap" id="paperWrap">
+          <div class="paper" id="paper">
+            <div class="page-date" id="pageDate"></div>
+            <div class="page-num" id="pageNum">1 / 100</div>
+            <textarea id="pageText" placeholder="Start writing here… tap Add photo to put a picture on this sheet." aria-label="Page text"></textarea>
+            <div id="photoLayer"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p class="photo-hint">Photos: tap <strong>Add photo</strong> to upload from your device. Tap a photo to select it, drag to move it, drag the blue dot to resize it, and tap the red × to remove it. Each photo stays on the sheet you put it on.</p>
+
+    <div class="navrow">
+      <button class="btn btn-ghost" id="prevBtn">← Previous</button>
+      <div class="pager">
+        <input type="range" id="pageSlider" min="1" max="100" value="1" aria-label="Go to page" />
+        <div class="page-jump">Page <input type="number" id="pageJump" min="1" max="100" value="1" /> / 100</div>
+      </div>
+      <button class="btn btn-accent" id="nextBtn">Next →</button>
+    </div>
+  </section>
+</div>
+
+<!-- CREATE MODAL -->
+<div class="overlay" id="createOverlay" role="dialog" aria-modal="true" aria-labelledby="createTitle">
+  <div class="modal">
+    <h2 id="createTitle">New notebook</h2>
+    <p>Give it a name and pick the cover you want on your shelf.</p>
+    <label class="f" for="nbName">Notebook name</label>
+    <input type="text" id="nbName" placeholder="e.g. School Notes, Ideas, Diary…" maxlength="60" />
+    <label class="f">Cover</label>
+    <div class="covers-pick" id="coverPick"></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeCreate()">Cancel</button>
+      <button class="btn btn-accent" id="createBtn">Create notebook</button>
+    </div>
+  </div>
+</div>
+
+<!-- DELETE MODAL -->
+<div class="overlay" id="deleteOverlay" role="dialog" aria-modal="true">
+  <div class="modal">
+    <h2>Delete this notebook?</h2>
+    <p id="deleteText">This removes the notebook and everything written in it in this session. This can’t be undone.</p>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeDelete()">Keep it</button>
+      <button class="btn" style="background:var(--danger);color:#fff" id="confirmDeleteBtn">Yes, delete</button>
+    </div>
+  </div>
+</div>
+
+<script>
+var COVERS=[
+  {id:'ocean',name:'Ocean'},
+  {id:'sunset',name:'Sunset'},
+  {id:'forest',name:'Forest'},
+  {id:'midnight',name:'Midnight'},
+  {id:'lavender',name:'Lavender'},
+  {id:'rose',name:'Rose'},
+  {id:'amber',name:'Amber'},
+  {id:'teal',name:'Lagoon'}
+];
+function coverName(id){for(var i=0;i<COVERS.length;i++)if(COVERS[i].id===id)return COVERS[i].name;return 'Ocean';}
+function emptyPages(){var a=[];for(var i=0;i<100;i++)a.push({text:'',photos:[]});return a;}
+function makeNotebook(title,cover){return {id:'nb-'+Date.now()+'-'+Math.floor(Math.random()*9999),title:title||'Untitled Notebook',cover:cover||'ocean',pages:emptyPages()};}
+var starter=makeNotebook('My First Notebook','ocean');
+starter.pages[0].text='Welcome to your notebook!\n\nFlip with Next / Previous, use the slider to jump to any of the 100 sheets, and tap Add photo to put a picture right on the page.\n';
+var notebooks=[starter, makeNotebook('Ideas & Plans','sunset')];
+var currentId=null, currentPage=0, selectedCover='ocean', pendingDeleteId=null, flipping=false, selectedPhotoId=null;
+
+function el(id){return document.getElementById(id);}
+function currentNB(){for(var i=0;i<notebooks.length;i++)if(notebooks[i].id===currentId)return notebooks[i];return null;}
+
+/* ---------- Shelf ---------- */
+function renderShelf(){
+  var shelf=el('shelf'); shelf.innerHTML='';
+  el('emptyShelf').classList.toggle('hidden', notebooks.length>0);
+  notebooks.forEach(function(nb){
+    var written=0; nb.pages.forEach(function(p){if(p.text.trim()||p.photos.length)written++;});
+    var card=document.createElement('div'); card.className='nb-card';
+    card.innerHTML='<div class="cover cover-'+nb.cover+' cover-pattern" tabindex="0" role="button" aria-label="Open '+escapeHtml(nb.title)+'"><h3>'+escapeHtml(nb.title)+'</h3><p>'+coverName(nb.cover)+' • 100 sheets</p></div>'
+      +'<div style="display:flex;justify-content:space-between;margin-top:10px;font-size:12.5px;color:var(--muted);font-weight:600"><span>'+written+' page'+(written===1?'':'s')+' used</span><span>100 sheets</span></div>'
+      +'<div class="card-actions"><button class="btn btn-accent" data-open="'+nb.id+'">Open</button><button class="btn btn-danger" data-del="'+nb.id+'">Delete</button></div>';
+    shelf.appendChild(card);
+  });
+  shelf.querySelectorAll('[data-open]').forEach(function(b){b.addEventListener('click',function(){openNotebook(b.getAttribute('data-open'));});});
+  shelf.querySelectorAll('[data-del]').forEach(function(b){b.addEventListener('click',function(){askDelete(b.getAttribute('data-del'));});});
+  shelf.querySelectorAll('.cover').forEach(function(c,idx){c.addEventListener('click',function(){openNotebook(notebooks[idx].id);});c.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();openNotebook(notebooks[idx].id);}});});
+}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+
+/* ---------- Create ---------- */
+function renderCoverPick(){
+  var box=el('coverPick'); box.innerHTML='';
+  COVERS.forEach(function(c){
+    var b=document.createElement('button'); b.type='button'; b.className='pick cover-'+c.id+' cover-pattern'; b.setAttribute('role','radio'); b.setAttribute('aria-checked', c.id===selectedCover?'true':'false'); b.setAttribute('aria-label',c.name+' cover');
+    b.innerHTML='<span>'+c.name+'</span>';
+    b.addEventListener('click',function(){selectedCover=c.id; renderCoverPick();});
+    box.appendChild(b);
+  });
+}
+function openCreate(){selectedCover='ocean'; el('nbName').value=''; renderCoverPick(); el('createOverlay').classList.add('open'); setTimeout(function(){el('nbName').focus();},60);}
+function closeCreate(){el('createOverlay').classList.remove('open');}
+el('openCreateBtn').addEventListener('click',openCreate);
+el('createBtn').addEventListener('click',function(){
+  var title=el('nbName').value.trim()||'Untitled Notebook';
+  var nb=makeNotebook(title,selectedCover); notebooks.unshift(nb); closeCreate(); renderShelf(); openNotebook(nb.id);
+});
+
+/* ---------- Delete ---------- */
+function askDelete(id){pendingDeleteId=id; var nb=null; notebooks.forEach(function(n){if(n.id===id)nb=n;}); el('deleteText').textContent='Delete “'+(nb?nb.title:'this notebook')+'”? This removes the notebook and everything written in it in this session. This can’t be undone.'; el('deleteOverlay').classList.add('open');}
+function closeDelete(){pendingDeleteId=null; el('deleteOverlay').classList.remove('open');}
+el('confirmDeleteBtn').addEventListener('click',function(){
+  if(!pendingDeleteId)return;
+  notebooks=notebooks.filter(function(n){return n.id!==pendingDeleteId;});
+  if(currentId===pendingDeleteId){currentId=null; el('readerView').classList.add('hidden'); el('libraryView').classList.remove('hidden');}
+  closeDelete(); renderShelf();
+});
+el('deleteCurrentBtn').addEventListener('click',function(){if(currentId)askDelete(currentId);});
+
+/* ---------- Reader ---------- */
+function buildSpiral(){var s=el('spiral'); s.innerHTML=''; for(var i=0;i<14;i++){var r=document.createElement('i'); s.appendChild(r);}}
+function openNotebook(id){
+  currentId=id; currentPage=0; selectedPhotoId=null; buildSpiral();
+  el('libraryView').classList.add('hidden'); el('readerView').classList.remove('hidden');
+  renderPage(false); window.scrollTo({top:0,behavior:'smooth'});
+}
+el('backBtn').addEventListener('click',function(){saveText(); el('readerView').classList.add('hidden'); el('libraryView').classList.remove('hidden'); renderShelf();});
+
+function saveText(){var nb=currentNB(); if(!nb)return; nb.pages[currentPage].text=el('pageText').value;}
+
+function renderPage(){
+  var nb=currentNB(); if(!nb)return;
+  el('readerTitle').textContent=nb.title;
+  el('readerPageLabel').textContent='Page '+(currentPage+1)+' of 100';
+  el('pageNum').textContent=(currentPage+1)+' / 100';
+  el('pageSlider').value=currentPage+1; el('pageJump').value=currentPage+1;
+  el('prevBtn').disabled=currentPage===0; el('nextBtn').disabled=currentPage===99;
+  el('prevBtn').style.opacity=currentPage===0?.45:1; el('nextBtn').style.opacity=currentPage===99?.45:1;
+  var pg=nb.pages[currentPage];
+  el('pageText').value=pg.text||'';
+  renderPhotos();
+}
+el('pageText').addEventListener('input',saveText);
+
+/* ---------- Flip ---------- */
+function flipTo(target,dir){
+  if(flipping||target<0||target>99||target===currentPage)return;
+  flipping=true; saveText();
+  var leaf=document.createElement('div'); leaf.className='flip-leaf '+(dir==='next'?'flip-next':'flip-prev');
+  el('paper').appendChild(leaf);
+  setTimeout(function(){currentPage=target; selectedPhotoId=null; renderPage();}, dir==='next'?300:60);
+  setTimeout(function(){if(leaf.parentNode)leaf.parentNode.removeChild(leaf); flipping=false;},650);
+}
+el('nextBtn').addEventListener('click',function(){flipTo(currentPage+1,'next');});
+el('prevBtn').addEventListener('click',function(){flipTo(currentPage-1,'prev');});
+el('pageSlider').addEventListener('change',function(){var t=parseInt(this.value,10)-1; flipTo(t, t>currentPage?'next':'prev');});
+el('pageJump').addEventListener('change',function(){var t=Math.max(1,Math.min(100,parseInt(this.value,10)||1))-1; flipTo(t, t>currentPage?'next':'prev');});
+document.addEventListener('keydown',function(e){
+  if(el('readerView').classList.contains('hidden'))return;
+  if(document.activeElement===el('pageText')||document.activeElement===el('pageJump'))return;
+  if(e.key==='ArrowRight')flipTo(currentPage+1,'next');
+  if(e.key==='ArrowLeft')flipTo(currentPage-1,'prev');
+});
+/* swipe */
+var touchX=null;
+el('paper').addEventListener('touchstart',function(e){if(e.target.closest('.photo-item'))return; touchX=e.touches[0].clientX;},{passive:true});
+el('paper').addEventListener('touchend',function(e){if(touchX===null)return; var dx=e.changedTouches[0].clientX-touchX; touchX=null; if(Math.abs(dx)<70)return; if(document.activeElement===el('pageText')&&window.getSelection&&String(window.getSelection()))return; if(dx<0)flipTo(currentPage+1,'next'); else flipTo(currentPage-1,'prev');},{passive:true});
+
+/* ---------- Insert tools ---------- */
+var INSERTS={
+  checklist:'☐ First task\n☐ Second task\n☐ Third task\n',
+  bullets:'• Point one\n• Point two\n• Point three\n',
+  star:'★ Important: ',
+  heart:'♥ Note: ',
+  divider:'\n————————————————\n',
+  title:'— My Title —\n'
+};
+document.querySelectorAll('[data-insert]').forEach(function(btn){
+  btn.addEventListener('click',function(){
+    var kind=btn.getAttribute('data-insert'); var ta=el('pageText'); ta.focus();
+    var text= kind==='date' ? new Date().toLocaleDateString(undefined,{weekday:'long',year:'numeric',month:'long',day:'numeric'})+'\n' : (INSERTS[kind]||'');
+    var s=ta.selectionStart||ta.value.length, e=ta.selectionEnd||ta.value.length;
+    ta.value=ta.value.slice(0,s)+text+ta.value.slice(e); ta.selectionStart=ta.selectionEnd=s+text.length; saveText();
+  });
+});
+el('clearPageBtn').addEventListener('click',function(){var nb=currentNB(); if(!nb)return; nb.pages[currentPage].text=''; nb.pages[currentPage].photos=[]; selectedPhotoId=null; renderPage(); el('pageText').focus();});
+
+/* ---------- Photos ---------- */
+el('addPhotoBtn').addEventListener('click',function(){el('photoInput').click();});
+el('photoInput').addEventListener('change',function(){
+  var file=this.files&&this.files[0]; this.value=''; if(!file)return;
+  if(!file.type||file.type.indexOf('image/')!==0)return;
+  var reader=new FileReader();
+  reader.onload=function(){
+    var nb=currentNB(); if(!nb)return;
+    var photo={id:'ph-'+Date.now(), src:String(reader.result), x:18+Math.random()*10, y:16+Math.random()*8, w:46};
+    nb.pages[currentPage].photos.push(photo); selectedPhotoId=photo.id; renderPhotos();
+  };
+  reader.readAsDataURL(file);
+});
+function renderPhotos(){
+  var nb=currentNB(); var layer=el('photoLayer'); layer.innerHTML=''; if(!nb)return;
+  var pg=nb.pages[currentPage];
+  pg.photos.forEach(function(ph){
+    var item=document.createElement('div');
+    item.className='photo-item'+(ph.id===selectedPhotoId?' selected':'');
+    item.style.left=ph.x+'%'; item.style.top=ph.y+'%'; item.style.width=ph.w+'%'; item.setAttribute('data-phid',ph.id);
+    item.innerHTML='<img src="'+ph.src+'" alt="Photo on page '+(currentPage+1)+'" draggable="false" /><button class="photo-del" aria-label="Remove photo" title="Remove photo">×</button><div class="photo-resize" aria-hidden="true"></div>';
+    item.querySelector('.photo-del').addEventListener('click',function(ev){ev.stopPropagation(); pg.photos=pg.photos.filter(function(p){return p.id!==ph.id;}); if(selectedPhotoId===ph.id)selectedPhotoId=null; renderPhotos();});
+    item.addEventListener('pointerdown',function(ev){startPhotoInteraction(ev,ph,item,'select');});
+    var handle=item.querySelector('.photo-resize');
+    handle.addEventListener('pointerdown',function(ev){startPhotoInteraction(ev,ph,item,'resize');});
+    layer.appendChild(item);
+  });
+}
+el('paper').addEventListener('pointerdown',function(e){if(!e.target.closest('.photo-item')){selectedPhotoId=null; renderPhotosSoft();}});
+function renderPhotosSoft(){document.querySelectorAll('.photo-item').forEach(function(n){n.classList.remove('selected');});}
+
+function startPhotoInteraction(ev,ph,item,mode){
+  ev.preventDefault(); ev.stopPropagation();
+  selectedPhotoId=ph.id;
+  document.querySelectorAll('.photo-item').forEach(function(n){n.classList.toggle('selected', n.getAttribute('data-phid')===ph.id);});
+  var paper=el('paper').getBoundingClientRect();
+  var startX=ev.clientX, startY=ev.clientY, origX=ph.x, origY=ph.y, origW=ph.w;
+  function move(e2){
+    var dx=(e2.clientX-startX)/paper.width*100, dy=(e2.clientY-startY)/paper.height*100;
+    if(mode==='resize'){ ph.w=Math.max(14,Math.min(92, origW+dx)); item.style.width=ph.w+'%'; }
+    else { ph.x=Math.max(0,Math.min(96-ph.w, origX+dx)); ph.y=Math.max(0,Math.min(96, origY+dy)); item.style.left=ph.x+'%'; item.style.top=ph.y+'%'; }
+  }
+  function up(){document.removeEventListener('pointermove',move); document.removeEventListener('pointerup',up);}
+  document.addEventListener('pointermove',move); document.addEventListener('pointerup',up);
+}
+
+/* close overlays on backdrop click */
+document.querySelectorAll('.overlay').forEach(function(o){o.addEventListener('click',function(e){if(e.target===o){closeCreate(); closeDelete();}});});
+
+renderShelf();
+</script>
+</body>
+</html>
